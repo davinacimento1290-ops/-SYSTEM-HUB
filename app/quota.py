@@ -50,7 +50,7 @@ def ensure_quota(db: Session, user_id: int, additional_bytes: int) -> dict:
             status_code=413,
             detail={
                 "code": "storage_quota_exceeded",
-                "message": "Limite de armazenamento da conta atingido (2 GiB).",
+                "message": "Limite de armazenamento da conta atingido (2 GB).",
                 **usage,
                 "required_bytes": max(0, additional_bytes),
             },
