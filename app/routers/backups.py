@@ -30,7 +30,7 @@ def create_backup(project_id: int, db: Session = Depends(get_db), user: User = D
                 key = f"backups/{project_id}/{backup_key}/{item.id}/v{version.version}"
                 storage.put(key, storage.get(version.object_key), item.content_type)
                 copied.append(key)
-                file_record["versions"].append({"version": version.version, "key": key, "size": version.size, "sha256": version.sha256})
+                file_record["versions"].append({"version": version.version, "key": key, "size": version.size, "sha256": version.sha256, "content_type": version.content_type})
             manifest["files"].append(file_record)
         backup = Backup(project_id=project_id, created_by=user.id, status="completed", manifest=json.dumps(manifest))
         db.add(backup)
@@ -60,7 +60,7 @@ def restore_backup(project_id: int, backup_id: int, db: Session = Depends(get_db
             current = int(entry["current_version"])
             current_entry = next((v for v in versions if int(v["version"]) == current), versions[-1])
             new_key = f"projects/{project_id}/restored/{uuid.uuid4().hex}/v{current}"
-            storage.put(new_key, storage.get(current_entry["key"]), entry["content_type"])
+            storage.put(new_key, storage.get(current_entry["key"]), current_entry.get("content_type", entry["content_type"]))
             item = ProjectFile(project_id=project_id, name=entry["name"], object_key=new_key,
                 size=int(current_entry["size"]), content_type=entry["content_type"], current_version=current)
             db.add(item)
@@ -68,9 +68,9 @@ def restore_backup(project_id: int, backup_id: int, db: Session = Depends(get_db
             for version in versions:
                 version_key = new_key if int(version["version"]) == current else f"projects/{project_id}/restored/{uuid.uuid4().hex}/v{version['version']}"
                 if version_key != new_key:
-                    storage.put(version_key, storage.get(version["key"]), entry["content_type"])
+                    storage.put(version_key, storage.get(version["key"]), version.get("content_type", entry["content_type"]))
                 db.add(FileVersion(file_id=item.id, version=int(version["version"]), object_key=version_key,
-                    size=int(version["size"]), sha256=version["sha256"], created_by=user.id))
+                    size=int(version["size"]), sha256=version["sha256"], content_type=version.get("content_type", entry["content_type"]), created_by=user.id))
             restored += 1
         db.commit()
     except Exception:
