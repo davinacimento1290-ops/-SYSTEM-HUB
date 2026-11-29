@@ -1,63 +1,60 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b1220">
-  <title>SYSTEM HUB</title>
-  <style>
-    :root{color-scheme:dark;font-family:Inter,system-ui,Arial,sans-serif;background:#080d18;color:#e8eefc}
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 20% 0%,#142849 0,transparent 45%),#080d18}
-    header{padding:22px max(20px,calc((100% - 1100px)/2));border-bottom:1px solid #24334d;background:#0b1220cc}
-    .brand{font-size:20px;font-weight:800;letter-spacing:.12em}.brand span{color:#51b9ff}
-    main{max-width:1100px;margin:36px auto;padding:0 20px}.eyebrow{color:#69c4ff;font-size:12px;letter-spacing:.18em;text-transform:uppercase}
-    h1{font-size:clamp(30px,6vw,48px);margin:10px 0}.muted{color:#9aaac4;line-height:1.6}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:28px}
-    .card{border:1px solid #263852;border-radius:16px;padding:20px;background:#101a2b}
-    .card h2{font-size:16px;margin:0 0 10px}.status{display:flex;gap:9px;align-items:center;color:#b8c8df;font-size:14px}
-    .dot{width:9px;height:9px;border-radius:50%;background:#64748b}.dot.ok{background:#37d69a;box-shadow:0 0 12px #37d69a88}
-    a{color:#76caff;text-decoration:none}a:hover{text-decoration:underline}
-    footer{max-width:1100px;margin:34px auto;padding:0 20px 28px;color:#73839d;font-size:12px}
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1220">
+<title>SYSTEM HUB</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,Arial,sans-serif;background:#080d18;color:#e8eefc}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 18% 0%,#142849 0,transparent 42%),#080d18}header{padding:18px max(18px,calc((100% - 1120px)/2));border-bottom:1px solid #263650;background:#0b1220eF;display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-size:20px;font-weight:850;letter-spacing:.12em}.brand span{color:#55baff}main{max-width:1120px;margin:30px auto;padding:0 18px}.eyebrow{color:#69c4ff;font-size:11px;letter-spacing:.18em;text-transform:uppercase}h1{font-size:clamp(28px,5vw,42px);margin:8px 0}h2{font-size:17px;margin:0 0 14px}.muted{color:#9aabc4;line-height:1.55}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}.card{border:1px solid #263852;border-radius:15px;padding:18px;background:#101a2b;margin-top:15px}.field{display:grid;gap:6px;margin:10px 0}label{font-size:13px;color:#b9c8dc}input,textarea,select{width:100%;padding:11px 12px;border-radius:9px;border:1px solid #354762;background:#0b1423;color:#eef5ff;font:inherit}button{border:0;border-radius:9px;padding:11px 14px;background:#1685d5;color:white;font-weight:700;font:inherit;cursor:pointer}button.secondary{background:#24344c;color:#dbeaff}button.danger{background:#8f3340}button:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.status{padding:10px 12px;border-radius:9px;background:#0b1423;color:#b8c8df;font-size:13px;margin:12px 0}.status.error{color:#ffabb1}.status.ok{color:#76e6b7}.hidden{display:none!important}.list{display:grid;gap:8px}.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;border:1px solid #293b56;border-radius:9px;background:#0b1423}.item small{display:block;color:#8fa2be;margin-top:3px;overflow-wrap:anywhere}.item button{padding:8px 10px;font-size:13px}footer{max-width:1120px;margin:25px auto;padding:0 18px 30px;color:#73839d;font-size:12px}a{color:#76caff}
+</style>
 </head>
 <body>
-<header><div class="brand">SYSTEM <span>HUB</span></div></header>
+<header><div class="brand">SYSTEM <span>HUB</span></div><button id="logout" class="secondary hidden">Sair</button></header>
 <main>
-  <div class="eyebrow">Central de sistemas</div>
-  <h1>Infraestrutura inicial</h1>
-  <p class="muted">Base do SYSTEM HUB. Esta versão confirma a disponibilidade da API e do serviço de armazenamento configurado. Os módulos de contas, projetos e execução ainda serão construídos.</p>
-  <section class="grid" aria-label="Estado dos serviços">
-    <article class="card"><h2>API</h2><div class="status"><i class="dot" id="api-dot"></i><span id="api-status">Verificando…</span></div></article>
-    <article class="card"><h2>Armazenamento</h2><div class="status"><i class="dot" id="storage-dot"></i><span id="storage-status">Verificando…</span></div></article>
-    <article class="card"><h2>Informações do sistema</h2><div class="status"><span id="system-info">Carregando…</span></div></article>
-  </section>
-  <p class="muted" style="margin-top:24px">Documentação da API: <a href="/docs">/docs</a></p>
+<div class="eyebrow">Central de sistemas</div><h1>Gerencie seus projetos</h1>
+<p class="muted">Contas, projetos, arquivos versionados e backups em uma única plataforma. A execução de código permanece bloqueada até a integração de um provedor de sandbox isolado.</p>
+<div id="notice" class="status" role="status">Conectando à API…</div>
+<section id="auth" class="grid">
+<article class="card"><h2>Entrar</h2>
+<form id="login-form"><div class="field"><label for="login-user">E-mail ou usuário</label><input id="login-user" autocomplete="username" required></div><div class="field"><label for="login-pass">Senha</label><input id="login-pass" type="password" autocomplete="current-password" required></div><button type="submit">Entrar</button></form></article>
+<article class="card"><h2>Criar conta</h2>
+<form id="register-form"><div class="field"><label for="reg-email">E-mail</label><input id="reg-email" type="email" autocomplete="email" required></div><div class="field"><label for="reg-user">Nome de usuário</label><input id="reg-user" minlength="3" maxlength="40" pattern="[A-Za-z0-9_.-]+" autocomplete="username" required></div><div class="field"><label for="reg-pass">Senha (mínimo 12 caracteres)</label><input id="reg-pass" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></div><button type="submit">Criar conta</button></form><p class="muted">A primeira conta criada recebe o papel de administrador inicial.</p></article>
+</section>
+<section id="workspace" class="hidden">
+<div class="grid">
+<article class="card"><h2>Novo projeto</h2><form id="project-form"><div class="field"><label for="project-name">Nome</label><input id="project-name" maxlength="120" required></div><div class="field"><label for="project-desc">Descrição</label><textarea id="project-desc" rows="2" maxlength="4000"></textarea></div><button type="submit">Criar projeto</button></form></article>
+<article class="card"><h2>Projetos</h2><div class="field"><label for="project-select">Projeto selecionado</label><select id="project-select"><option value="">Carregando…</option></select></div><div class="actions"><button id="refresh-projects" class="secondary" type="button">Atualizar lista</button><button id="delete-project" class="danger" type="button">Excluir projeto</button></div></article>
+</div>
+<div class="grid">
+<article class="card"><h2>Arquivos do projeto</h2><form id="upload-form"><div class="field"><label for="upload-file">Enviar arquivo (máximo 25 MB)</label><input id="upload-file" type="file" required></div><button type="submit">Enviar arquivo</button></form><div id="file-list" class="list" style="margin-top:14px"></div></article>
+<article class="card"><h2>Backups e restauração</h2><p class="muted">Crie snapshots dos arquivos e de suas versões. A restauração adiciona cópias ao projeto atual, sem sobrescrever os arquivos existentes.</p><div class="actions"><button id="create-backup" type="button">Criar backup</button><button id="refresh-backups" class="secondary" type="button">Atualizar</button></div><div id="backup-list" class="list" style="margin-top:14px"></div></article>
+</div>
+<div class="card"><h2>Execução isolada</h2><div id="execution-status" class="status">Verificando política de execução…</div><p class="muted">O painel não executa comandos diretamente no servidor da API. A ativação depende de um runner externo com isolamento e limites de recursos verificados.</p></div>
+</section>
 </main>
-<footer> SYSTEM HUB · Fundação técnica v0.1.0</footer>
+<footer>SYSTEM HUB · API v0.2.0 · <a href="/docs">Documentação técnica</a></footer>
 <script>
-async function check(path, label, dotId, statusId) {
-  try {
-    const response = await fetch(path, {headers:{Accept:"application/json"}});
-    if (!response.ok) throw new Error("HTTP " + response.status);
-    const data = await response.json();
-    document.getElementById(dotId).classList.add("ok");
-    document.getElementById(statusId).textContent = label + ": " + (data.status || "OK");
-    return data;
-  } catch (error) {
-    document.getElementById(statusId).textContent = "Indisponível (" + error.message + ")";
-    throw error;
-  }
-}
-(async()=>{
-  try { await check("/health/live","API","api-dot","api-status"); } catch {}
-  try { await check("/health/ready","Storage","storage-dot","storage-status"); } catch {}
-  try {
-    const r=await fetch("/api/v1/system");
-    if(!r.ok) throw new Error("HTTP "+r.status);
-    const d=await r.json();
-    document.getElementById("system-info").textContent=d.name+" · v"+d.version+" · "+d.stage;
-  } catch { document.getElementById("system-info").textContent="Indisponível"; }
-})();
+const $=id=>document.getElementById(id);
+let token=sessionStorage.getItem("sh_access")||"",selectedProject="";
+function notice(message,type=""){const el=$("notice");el.textContent=message;el.className="status "+type}
+async function api(path,options={}){const headers=new Headers(options.headers||{});if(token)headers.set("Authorization","Bearer "+token);const response=await fetch(path,{...options,headers});if(!response.ok){let message="HTTP "+response.status;try{const body=await response.json();message=body.detail||message}catch{}throw new Error(message)}if(response.status===204)return null;return response.json()}
+function setLoggedIn(value){$("auth").classList.toggle("hidden",value);$("workspace").classList.toggle("hidden",!value);$("logout").classList.toggle("hidden",!value)}
+function node(tag,text,className){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(className)el.className=className;return el}
+async function loadProjects(){const rows=await api("/api/v1/projects");const select=$("project-select");select.replaceChildren();if(!rows.length){select.append(node("option","Nenhum projeto criado"));selectedProject="";await loadFiles();await loadBackups();return}for(const p of rows){const option=node("option",p.name);option.value=p.id;select.append(option)}if(!rows.some(p=>String(p.id)===selectedProject))selectedProject=String(rows[0].id);select.value=selectedProject;await loadFiles();await loadBackups()}
+async function loadFiles(){const list=$("file-list");list.replaceChildren();if(!selectedProject)return;const rows=await api("/api/v1/projects/"+selectedProject+"/files");if(!rows.length){list.append(node("p","Nenhum arquivo neste projeto.","muted"));return}for(const f of rows){const wrap=node("div",undefined,"item"),info=node("div"),name=node("strong",f.name),meta=node("small","Versão "+f.current_version+" · "+f.size+" bytes"),actions=node("div","");info.append(name,meta);const download=node("button","Baixar","secondary");download.addEventListener("click",()=>downloadFile(f.id,f.name));const versions=node("button","Versões","secondary");versions.addEventListener("click",()=>showVersions(f.id));actions.append(download,versions);wrap.append(info,actions);list.append(wrap)}}
+async function downloadFile(id,name){try{const response=await fetch("/api/v1/projects/"+selectedProject+"/files/"+id,{headers:{Authorization:"Bearer "+token}});if(!response.ok)throw new Error("Falha no download");const blob=await response.blob(),url=URL.createObjectURL(blob),a=node("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}catch(e){notice(e.message,"error")}}
+async function showVersions(id){try{const rows=await api("/api/v1/projects/"+selectedProject+"/files/"+id+"/versions");notice("Versões disponíveis: "+rows.map(v=>"v"+v.version+" ("+v.size+" bytes)").join(", "),"ok")}catch(e){notice(e.message,"error")}}
+async function loadBackups(){const list=$("backup-list");list.replaceChildren();if(!selectedProject)return;const rows=await api("/api/v1/projects/"+selectedProject+"/backups");if(!rows.length){list.append(node("p","Nenhum backup criado.","muted"));return}for(const b of rows){const wrap=node("div",undefined,"item"),info=node("div");info.append(node("strong","Backup #"+b.id),node("small",new Date(b.created_at).toLocaleString("pt-BR")));const restore=node("button","Restaurar","secondary");restore.addEventListener("click",async()=>{if(!confirm("Restaurar este backup? Os arquivos serão adicionados ao projeto."))return;try{const r=await api("/api/v1/projects/"+selectedProject+"/backups/"+b.id+"/restore",{method:"POST"});notice("Backup restaurado: "+r.restored_files+" arquivo(s).","ok");await loadFiles()}catch(e){notice(e.message,"error")}});wrap.append(info,restore);list.append(wrap)}}
+async function enter(){try{const me=await api("/api/v1/auth/me");setLoggedIn(true);notice("Conectado como "+me.username+" · papel "+me.role,"ok");await loadProjects();const caps=await api("/api/v1/projects/"+(selectedProject||0)+"/executions/capabilities").catch(()=>({enabled:false,message:"Executor desativado por segurança"}));$("execution-status").textContent=caps.message; }catch(e){token="";sessionStorage.removeItem("sh_access");setLoggedIn(false);notice("Sessão não iniciada: "+e.message,"error")}}
+$("login-form").addEventListener("submit",async e=>{e.preventDefault();try{const body=new URLSearchParams({username:$("login-user").value,password:$("login-pass").value});const r=await fetch("/api/v1/auth/login",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body});const data=await r.json();if(!r.ok)throw new Error(data.detail||"Falha no login");token=data.access_token;sessionStorage.setItem("sh_access",token);await enter()}catch(err){notice(err.message,"error")}});
+$("register-form").addEventListener("submit",async e=>{e.preventDefault();try{await api("/api/v1/auth/register",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:$("reg-email").value,username:$("reg-user").value,password:$("reg-pass").value})});notice("Conta criada. Agora entre com suas credenciais.","ok");$("login-user").value=$("reg-user").value;$("login-pass").value=$("reg-pass").value}catch(err){notice(err.message,"error")}});
+$("logout").addEventListener("click",()=>{token="";sessionStorage.removeItem("sh_access");setLoggedIn(false);notice("Sessão encerrada.","ok")});
+$("project-form").addEventListener("submit",async e=>{e.preventDefault();try{const p=await api("/api/v1/projects",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:$("project-name").value,description:$("project-desc").value})});selectedProject=String(p.id);$("project-name").value="";$("project-desc").value="";await loadProjects();notice("Projeto criado: "+p.name,"ok")}catch(err){notice(err.message,"error")}});
+$("project-select").addEventListener("change",async()=>{selectedProject=$("project-select").value;await loadFiles();await loadBackups()});
+$("refresh-projects").addEventListener("click",()=>loadProjects().catch(e=>notice(e.message,"error")));
+$("delete-project").addEventListener("click",async()=>{if(!selectedProject||!confirm("Excluir projeto e seus arquivos/versões?"))return;try{await api("/api/v1/projects/"+selectedProject,{method:"DELETE"});selectedProject="";await loadProjects();notice("Projeto excluído.","ok")}catch(e){notice(e.message,"error")}});
+$("upload-form").addEventListener("submit",async e=>{e.preventDefault();if(!selectedProject)return notice("Crie ou selecione um projeto.","error");try{const form=new FormData();form.append("upload",$("upload-file").files[0]);await api("/api/v1/projects/"+selectedProject+"/files",{method:"POST",body:form});$("upload-file").value="";await loadFiles();notice("Arquivo enviado e versionado.","ok")}catch(err){notice(err.message,"error")}});
+$("create-backup").addEventListener("click",async()=>{if(!selectedProject)return notice("Selecione um projeto.","error");try{const b=await api("/api/v1/projects/"+selectedProject+"/backups",{method:"POST"});await loadBackups();notice("Backup #"+b.id+" concluído.","ok")}catch(e){notice(e.message,"error")}});
+$("refresh-backups").addEventListener("click",()=>loadBackups().catch(e=>notice(e.message,"error")));
+(async()=>{try{const health=await fetch("/health/ready");if(!health.ok)throw new Error("Serviço indisponível");notice("API e banco de dados disponíveis.","ok")}catch(e){notice("A API ainda não está pronta: "+e.message,"error")}if(token)await enter()})();
 </script>
-</body>
-</html>
+</body></html>
