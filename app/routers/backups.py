@@ -20,7 +20,13 @@ def list_backups(project_id: int, db: Session = Depends(get_db), user: User = De
 def create_backup(project_id: int, db: Session = Depends(get_db), user: User = Depends(current_user)):
     project = project_access(project_id, user, db)
     files = db.query(ProjectFile).filter(ProjectFile.project_id == project_id).all()
-    backup_bytes = sum(\n        int(version.size)\n        for item in files\n        for version in db.query(FileVersion).filter(FileVersion.file_id == item.id).all()\n    )\n    ensure_quota(db, project.owner_id, backup_bytes)\n    backup_key = uuid.uuid4().hex
+    backup_bytes = sum(
+        int(version.size)
+        for item in files
+        for version in db.query(FileVersion).filter(FileVersion.file_id == item.id).all()
+    )
+    ensure_quota(db, project.owner_id, backup_bytes)
+    backup_key = uuid.uuid4().hex
     manifest = {"format": 1, "project_id": project_id, "files": []}
     copied = []
     try:
@@ -53,6 +59,8 @@ def restore_backup(project_id: int, backup_id: int, db: Session = Depends(get_db
         raise HTTPException(404, "Backup não encontrado")
     manifest = json.loads(backup.manifest)
     restored = 0
+    restore_bytes = sum(int(v.get("size", 0)) for entry in manifest.get("files", []) for v in entry.get("versions", []))
+    ensure_quota(db, project.owner_id, restore_bytes)
     try:
         for entry in manifest["files"]:
             versions = entry["versions"]
