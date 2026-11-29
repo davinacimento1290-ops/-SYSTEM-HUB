@@ -66,5 +66,21 @@ def test_project_is_created_and_listed_for_owner():
 
 def test_execution_is_denied_by_default():
     with TestClient(app) as client:
-        response = client.get("/api/v1/projects/1/executions/capabilities")
-        assert response.status_code in (401, 200)
+        client.post("/api/v1/auth/register", json={
+            "email": "runner@example.com",
+            "username": "runner-owner",
+            "password": "secure-runner-password-12"
+        })
+        login = client.post("/api/v1/auth/login", data={
+            "username": "runner-owner",
+            "password": "secure-runner-password-12"
+        })
+        headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+        project = client.post("/api/v1/projects", headers=headers, json={"name": "Runner gate"})
+        project_id = project.json()["id"]
+        caps = client.get(f"/api/v1/projects/{project_id}/executions/capabilities", headers=headers)
+        assert caps.status_code == 200
+        assert caps.json()["enabled"] is False
+        blocked = client.post(f"/api/v1/projects/{project_id}/executions", headers=headers,
+                              json={"job_type": "run", "payload": {"command": "echo blocked"}})
+        assert blocked.status_code == 503
