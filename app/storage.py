@@ -1,4 +1,5 @@
 from pathlib import Path
+import os
 import boto3
 from botocore.config import Config
 from app.config import settings
@@ -20,6 +21,15 @@ class ObjectStorage:
             self.root.mkdir(parents=True, exist_ok=True)
         else:
             raise RuntimeError("STORAGE_BACKEND deve ser local ou s3")
+
+    def check(self):
+        if self.backend == "s3":
+            self.client.head_bucket(Bucket=self.bucket)
+        else:
+            self.root.mkdir(parents=True, exist_ok=True)
+            if not os.access(self.root, os.W_OK):
+                raise RuntimeError("Armazenamento local sem permissão de escrita")
+        return True
 
     def put(self, key: str, data: bytes, content_type: str):
         if self.backend == "s3":
