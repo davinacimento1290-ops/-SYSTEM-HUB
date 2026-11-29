@@ -6,6 +6,7 @@ from app.database import get_db
 from app.dependencies import current_user, project_access
 from app.models import Backup, FileVersion, ProjectFile, User
 from app.storage import storage
+from app.quota import ensure_quota
 
 router = APIRouter(prefix="/api/v1/projects/{project_id}/backups", tags=["backups"])
 
@@ -17,9 +18,9 @@ def list_backups(project_id: int, db: Session = Depends(get_db), user: User = De
 
 @router.post("", status_code=201)
 def create_backup(project_id: int, db: Session = Depends(get_db), user: User = Depends(current_user)):
-    project_access(project_id, user, db)
+    project = project_access(project_id, user, db)
     files = db.query(ProjectFile).filter(ProjectFile.project_id == project_id).all()
-    backup_key = uuid.uuid4().hex
+    backup_bytes = sum(\n        int(version.size)\n        for item in files\n        for version in db.query(FileVersion).filter(FileVersion.file_id == item.id).all()\n    )\n    ensure_quota(db, project.owner_id, backup_bytes)\n    backup_key = uuid.uuid4().hex
     manifest = {"format": 1, "project_id": project_id, "files": []}
     copied = []
     try:
@@ -46,7 +47,7 @@ def create_backup(project_id: int, db: Session = Depends(get_db), user: User = D
 
 @router.post("/{backup_id}/restore", status_code=200)
 def restore_backup(project_id: int, backup_id: int, db: Session = Depends(get_db), user: User = Depends(current_user)):
-    project_access(project_id, user, db)
+    project = project_access(project_id, user, db)
     backup = db.query(Backup).filter(Backup.id == backup_id, Backup.project_id == project_id).first()
     if not backup:
         raise HTTPException(404, "Backup não encontrado")
