@@ -84,3 +84,35 @@ def test_execution_is_denied_by_default():
         blocked = client.post(f"/api/v1/projects/{project_id}/executions", headers=headers,
                               json={"job_type": "run", "payload": {"command": "echo blocked"}})
         assert blocked.status_code == 503
+
+
+def test_account_storage_quota_blocks_upload_over_limit():
+    from app.config import settings
+    original_quota = settings.account_storage_quota_bytes
+    settings.account_storage_quota_bytes = 5
+    try:
+        with TestClient(app) as client:
+            client.post("/api/v1/auth/register", json={
+                "email": "quota@example.com",
+                "username": "quota-owner",
+                "password": "secure-quota-password-12"
+            })
+            login = client.post("/api/v1/auth/login", data={
+                "username": "quota-owner",
+                "password": "secure-quota-password-12"
+            })
+            headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+            project = client.post("/api/v1/projects", headers=headers, json={"name": "Quota test"})
+            project_id = project.json()["id"]
+            usage = client.get("/api/v1/account/storage", headers=headers)
+            assert usage.status_code == 200
+            assert usage.json()["quota_bytes"] == 5
+            rejected = client.post(
+                f"/api/v1/projects/{project_id}/files",
+                headers=headers,
+                files={"upload": ("too-large.txt", b"123456", "text/plain")},
+            )
+            assert rejected.status_code == 413
+            assert rejected.json()["detail"]["code"] == "storage_quota_exceeded"
+    finally:
+        settings.account_storage_quota_bytes = original_quota
