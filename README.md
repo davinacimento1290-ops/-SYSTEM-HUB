@@ -7,7 +7,9 @@ Plataforma web para gerenciar contas, projetos, arquivos, versões e backups.
 - Cadastro, login com JWT, consulta da conta atual e papéis de usuário.
 - A primeira conta cadastrada recebe o papel de administrador inicial; as seguintes recebem papel de usuário.
 - Projetos: criar, listar, editar e excluir com isolamento por proprietário.
-- Arquivos: upload, download, substituição versionada e consulta do histórico.\n- Cota de armazenamento de 2 GiB por conta, somando arquivos, todas as versões e cópias de backups; uploads e restaurações são recusados antes de ultrapassar a cota.\n- Endpoint autenticado `GET /api/v1/account/storage` informa uso, espaço disponível e detalhamento.
+- Arquivos: upload, download, substituição versionada e consulta do histórico.
+- Cota de armazenamento de 2 GiB por conta, somando arquivos, todas as versões e cópias de backups; uploads e restaurações são recusados antes de ultrapassar a cota.
+- Endpoint autenticado `GET /api/v1/account/storage` informa uso, espaço disponível e detalhamento.
 - Backups: snapshots de arquivos e versões no armazenamento de objetos, listagem, restauração sem sobrescrever os arquivos existentes e exclusão.
 - Armazenamento local para desenvolvimento e S3 compatível para produção.
 - Migrações Alembic e imagem Docker executada como usuário não-root.
@@ -40,7 +42,8 @@ Abra `http://localhost:8080`; documentação OpenAPI: `/docs`.
 | `S3_ACCESS_KEY_ID` | Chave do bucket |
 | `S3_SECRET_ACCESS_KEY` | Segredo do bucket |
 | `SYSTEM_HUB_DATA_DIR` | Reservado para dados locais persistentes; arquivos de produção usam S3 |
-| `MAX_UPLOAD_BYTES` | Limite por envio individual (padrão 25 MiB) |\n| `ACCOUNT_STORAGE_QUOTA_BYTES` | Cota total por conta em bytes (padrão 2 GiB) |
+| `MAX_UPLOAD_BYTES` | Limite por envio individual (padrão 25 MiB) |
+| `ACCOUNT_STORAGE_QUOTA_BYTES` | Cota total por conta em bytes (padrão 2 GiB) |
 
 Os nomes das variáveis S3 correspondem às configurações internas `S3_*`; não coloque credenciais no GitHub.
 
