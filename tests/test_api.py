@@ -26,7 +26,7 @@ def teardown_function():
 def test_registration_login_and_current_account():
     with TestClient(app) as client:
         created = client.post("/api/v1/auth/register", json={
-            "email": "owner@example.test",
+            "email": "owner@example.com",
             "username": "owner",
             "password": "correct-horse-battery-12"
         })
@@ -45,7 +45,7 @@ def test_registration_login_and_current_account():
 def test_project_is_created_and_listed_for_owner():
     with TestClient(app) as client:
         client.post("/api/v1/auth/register", json={
-            "email": "project@example.test",
+            "email": "project@example.com",
             "username": "project-owner",
             "password": "another-secure-password-12"
         })
