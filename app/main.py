@@ -34,7 +34,8 @@ app.include_router(auth.router)
 app.include_router(projects.router)
 app.include_router(files.router)
 app.include_router(backups.router)
-app.include_router(executions.router)\napp.include_router(storage_usage.router)
+app.include_router(executions.router)
+app.include_router(storage_usage.router)
 
 @app.get("/health/live", tags=["health"])
 def live():
