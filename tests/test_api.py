@@ -40,7 +40,7 @@ def test_registration_login_and_current_account():
         token = login.json()["access_token"]
         me = client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {token}"})
         assert me.status_code == 200
-        assert me.json()["email"] == "owner@example.test"
+        assert me.json()["email"] == "owner@example.com"
 
 def test_project_is_created_and_listed_for_owner():
     with TestClient(app) as client:
