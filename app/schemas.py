@@ -1,3 +1,4 @@
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 class UserCreate(BaseModel):
@@ -31,8 +32,8 @@ class ProjectPublic(BaseModel):
     name: str
     slug: str
     description: str
-    created_at: object
-    updated_at: object
+    created_at: datetime
+    updated_at: datetime
 
 class ExecutionRequest(BaseModel):
     job_type: str = Field(pattern=r"^(build|test|run)$")
