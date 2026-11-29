@@ -8,6 +8,7 @@ from app.database import get_db
 from app.dependencies import current_user, project_access
 from app.models import FileVersion, ProjectFile, User
 from app.storage import storage
+from app.quota import ensure_quota
 
 router = APIRouter(prefix="/api/v1/projects/{project_id}/files", tags=["files"])
 
@@ -25,11 +26,12 @@ def list_files(project_id: int, db: Session = Depends(get_db), user: User = Depe
 
 @router.post("", status_code=201)
 async def upload_file(project_id: int, upload: UploadFile = File(...), db: Session = Depends(get_db), user: User = Depends(current_user)):
-    project_access(project_id, user, db)
+    project = project_access(project_id, user, db)
     name = safe_name(upload.filename or "")
     data = await upload.read(settings.max_upload_bytes + 1)
     if not data or len(data) > settings.max_upload_bytes:
         raise HTTPException(413, "Arquivo vazio ou maior que o limite de upload")
+    ensure_quota(db, project.owner_id, len(data))
     key = f"projects/{project_id}/files/{uuid.uuid4().hex}/v1"
     digest = hashlib.sha256(data).hexdigest()
     content_type = (upload.content_type or "application/octet-stream")[:255]
@@ -44,13 +46,14 @@ async def upload_file(project_id: int, upload: UploadFile = File(...), db: Sessi
 
 @router.put("/{file_id}")
 async def replace_file(project_id: int, file_id: int, upload: UploadFile = File(...), db: Session = Depends(get_db), user: User = Depends(current_user)):
-    project_access(project_id, user, db)
+    project = project_access(project_id, user, db)
     item = db.query(ProjectFile).filter(ProjectFile.id == file_id, ProjectFile.project_id == project_id).first()
     if not item:
         raise HTTPException(404, "Arquivo não encontrado")
     data = await upload.read(settings.max_upload_bytes + 1)
     if not data or len(data) > settings.max_upload_bytes:
         raise HTTPException(413, "Arquivo vazio ou maior que o limite de upload")
+    ensure_quota(db, project.owner_id, len(data))
     version = item.current_version + 1
     key = f"projects/{project_id}/files/{uuid.uuid4().hex}/v{version}"
     content_type = (upload.content_type or item.content_type)[:255]
