@@ -8,6 +8,7 @@ from sqlalchemy import text
 from app.config import settings
 from app.database import engine
 from app.routers import auth, projects, files, backups, executions
+from app.storage import storage
 
 STATIC_DIR = Path(__file__).parent / "static"
 
@@ -44,7 +45,8 @@ def ready():
     try:
         with engine.connect() as connection:
             connection.execute(text("SELECT 1"))
-        return {"status": "ready", "database": "available", "storage_backend": settings.storage_backend}
+        storage.check()
+        return {"status": "ready", "database": "available", "storage": "available", "storage_backend": settings.storage_backend}
     except Exception:
         from fastapi import HTTPException
         raise HTTPException(status_code=503, detail="Dependência indisponível")
