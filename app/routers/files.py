@@ -37,7 +37,7 @@ async def upload_file(project_id: int, upload: UploadFile = File(...), db: Sessi
     item = ProjectFile(project_id=project_id, name=name, object_key=key, size=len(data), content_type=content_type, current_version=1)
     db.add(item)
     db.flush()
-    db.add(FileVersion(file_id=item.id, version=1, object_key=key, size=len(data), sha256=digest, created_by=user.id))
+    db.add(FileVersion(file_id=item.id, version=1, object_key=key, size=len(data), sha256=digest, content_type=content_type, created_by=user.id))
     db.commit()
     db.refresh(item)
     return {"id": item.id, "name": item.name, "size": item.size, "version": item.current_version, "sha256": digest}
@@ -57,7 +57,7 @@ async def replace_file(project_id: int, file_id: int, upload: UploadFile = File(
     storage.put(key, data, content_type)
     digest = hashlib.sha256(data).hexdigest()
     item.object_key, item.size, item.content_type, item.current_version = key, len(data), content_type, version
-    db.add(FileVersion(file_id=item.id, version=version, object_key=key, size=len(data), sha256=digest, created_by=user.id))
+    db.add(FileVersion(file_id=item.id, version=version, object_key=key, size=len(data), sha256=digest, content_type=content_type, created_by=user.id))
     db.commit()
     return {"id": item.id, "version": version, "size": item.size, "sha256": digest}
 
@@ -73,7 +73,7 @@ def download_file(project_id: int, file_id: int, version: int | None = None, db:
         if not selected:
             raise HTTPException(404, "Versão não encontrada")
     data = storage.get(selected.object_key)
-    return Response(content=data, media_type=item.content_type, headers={"Content-Disposition": f'attachment; filename="{item.name.replace(chr(34), "")}"'})
+    return Response(content=data, media_type=selected.content_type, headers={"Content-Disposition": f'attachment; filename="{item.name.replace(chr(34), "")}"'})
 
 @router.get("/{file_id}/versions")
 def list_versions(project_id: int, file_id: int, db: Session = Depends(get_db), user: User = Depends(current_user)):
