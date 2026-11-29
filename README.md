@@ -1,38 +1,69 @@
 # SYSTEM HUB
 
-Plataforma de gerenciamento de sistemas e projetos.
+Plataforma web para gerenciar contas, projetos, arquivos, versões e backups.
 
-## Estado desta versão
+## Implementado nesta branch
 
-**Milestone 0.1 — fundação técnica.** Esta etapa entrega uma API FastAPI, dashboard responsivo, endpoints de saúde e imagem Docker. Ela ainda não implementa autenticação, banco de dados, gestão de arquivos/projetos, execução isolada de código, backups ou painel administrativo completo.
+- Cadastro, login com JWT, consulta da conta atual e papéis de usuário.
+- A primeira conta cadastrada recebe o papel de administrador inicial; as seguintes recebem papel de usuário.
+- Projetos: criar, listar, editar e excluir com isolamento por proprietário.
+- Arquivos: upload, download, substituição versionada e consulta do histórico.
+- Backups: snapshots de arquivos e versões no armazenamento de objetos, listagem, restauração sem sobrescrever os arquivos existentes e exclusão.
+- Armazenamento local para desenvolvimento e S3 compatível para produção.
+- Migrações Alembic e imagem Docker executada como usuário não-root.
+- Executor em modo deny-by-default: não executa comandos no processo da API. A integração com sandbox externo permanece bloqueada até um provedor isolado ser configurado e validado.
 
-## Executar localmente
+## Desenvolvimento local
 
-Requer Python 3.12 ou superior.
+Requer Python 3.12+.
 
 ```bash
 python -m venv .venv
 . .venv/bin/activate
 pip install -r requirements.txt
-uvicorn app.main:app --host 0.0.0.0 --port 8080
+alembic upgrade head
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8080
 ```
 
-Abra `http://localhost:8080`. A documentação OpenAPI fica em `/docs`.
+Abra `http://localhost:8080`; documentação OpenAPI: `/docs`.
 
-## Configuração
+## Variáveis
 
-- `PORT`: porta HTTP fornecida pela plataforma (padrão 8080).
-- `SYSTEM_HUB_DATA_DIR`: diretório de dados persistentes (padrão `/data`).
+| Variável | Uso |
+|---|---|
+| `DATABASE_URL` | PostgreSQL em produção; SQLite apenas para desenvolvimento |
+| `JWT_SECRET` | Segredo aleatório forte, com pelo menos 32 caracteres |
+| `ENVIRONMENT` | Use `production` na implantação |
+| `STORAGE_BACKEND` | `s3` em produção; `local` apenas em desenvolvimento |
+| `S3_ENDPOINT_URL` | Endpoint do bucket S3 compatível |
+| `S3_BUCKET` | Nome do bucket privado |
+| `S3_ACCESS_KEY_ID` | Chave do bucket |
+| `S3_SECRET_ACCESS_KEY` | Segredo do bucket |
+| `SYSTEM_HUB_DATA_DIR` | Reservado para dados locais persistentes; arquivos de produção usam S3 |
+| `MAX_UPLOAD_BYTES` | Limite de upload (padrão 25 MiB) |
 
-## Railway
+Os nomes das variáveis S3 correspondem às configurações internas `S3_*`; não coloque credenciais no GitHub.
+
+## Railway — implantação
 
 1. Crie um projeto Railway dedicado ao SYSTEM HUB.
-2. Conecte este repositório e selecione a branch de desenvolvimento após revisão.
-3. Adicione um volume persistente montado em `/data`.
-4. Configure `SYSTEM_HUB_DATA_DIR=/data`.
-5. Configure o healthcheck para `/health/ready`.
-6. Antes de uso real multiusuário, adicionar PostgreSQL, autenticação, autorização e armazenamento de objetos.
+2. Adicione PostgreSQL e um serviço conectado à branch de produção revisada.
+3. Adicione um bucket S3 compatível e configure endpoint, bucket e credenciais como variáveis secretas.
+4. Configure `DATABASE_URL` usando a referência do serviço PostgreSQL.
+5. Configure `JWT_SECRET` com um segredo aleatório forte e `ENVIRONMENT=production`.
+6. Configure `STORAGE_BACKEND=s3` e as variáveis S3.
+7. Healthcheck: `/health/ready`. O container aplica `alembic upgrade head` antes de iniciar a API.
+8. Confirme deploy, migrações, login, upload, restauração e persistência antes de liberar o domínio.
 
-## Segurança e próximos marcos
+## Segurança e limitações conhecidas
 
-A execução de projetos deve ocorrer em workers isolados, nunca como comandos arbitrários dentro do processo da API. Implementar limites de CPU, memória, tempo, rede e tamanho de saída, além de autenticação, autorização por projeto, auditoria e backups testados.
+- Tokens de acesso expiram; a interface guarda o token apenas na sessão do navegador.
+- Arquivos são armazenados com chaves geradas pelo servidor e limite de tamanho.
+- A primeira conta é administradora; controle o primeiro cadastro durante a inicialização.
+- Não existe recuperação de senha por e-mail nesta etapa; ainda requer integração SMTP e fluxo de token de uso único.
+- O executor não está ativo. Railway web containers não são tratados como fronteira de segurança para executar código arbitrário. É obrigatório integrar um provedor de sandbox com isolamento real, limites de CPU/memória/tempo, política de rede e auditoria antes de habilitar execuções.
+- Backups são snapshots no bucket configurado; retenção externa, cópia fora da conta e testes automáticos de restauração ainda precisam ser configurados.
+
+## Estado
+
+Esta branch contém a implementação de aplicação. Ainda não há implantação Railway confirmada. Nenhum segredo ou recurso de nuvem foi criado por este commit.
