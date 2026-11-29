@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <title>SYSTEM HUB</title>
+  <style>
+    :root{color-scheme:dark;font-family:Inter,system-ui,Arial,sans-serif;background:#080d18;color:#e8eefc}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 20% 0%,#142849 0,transparent 45%),#080d18}
+    header{padding:22px max(20px,calc((100% - 1100px)/2));border-bottom:1px solid #24334d;background:#0b1220cc}
+    .brand{font-size:20px;font-weight:800;letter-spacing:.12em}.brand span{color:#51b9ff}
+    main{max-width:1100px;margin:36px auto;padding:0 20px}.eyebrow{color:#69c4ff;font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+    h1{font-size:clamp(30px,6vw,48px);margin:10px 0}.muted{color:#9aaac4;line-height:1.6}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:28px}
+    .card{border:1px solid #263852;border-radius:16px;padding:20px;background:#101a2b}
+    .card h2{font-size:16px;margin:0 0 10px}.status{display:flex;gap:9px;align-items:center;color:#b8c8df;font-size:14px}
+    .dot{width:9px;height:9px;border-radius:50%;background:#64748b}.dot.ok{background:#37d69a;box-shadow:0 0 12px #37d69a88}
+    a{color:#76caff;text-decoration:none}a:hover{text-decoration:underline}
+    footer{max-width:1100px;margin:34px auto;padding:0 20px 28px;color:#73839d;font-size:12px}
+  </style>
+</head>
+<body>
+<header><div class="brand">SYSTEM <span>HUB</span></div></header>
+<main>
+  <div class="eyebrow">Central de sistemas</div>
+  <h1>Infraestrutura inicial</h1>
+  <p class="muted">Base do SYSTEM HUB. Esta versão confirma a disponibilidade da API e do serviço de armazenamento configurado. Os módulos de contas, projetos e execução ainda serão construídos.</p>
+  <section class="grid" aria-label="Estado dos serviços">
+    <article class="card"><h2>API</h2><div class="status"><i class="dot" id="api-dot"></i><span id="api-status">Verificando…</span></div></article>
+    <article class="card"><h2>Armazenamento</h2><div class="status"><i class="dot" id="storage-dot"></i><span id="storage-status">Verificando…</span></div></article>
+    <article class="card"><h2>Informações do sistema</h2><div class="status"><span id="system-info">Carregando…</span></div></article>
+  </section>
+  <p class="muted" style="margin-top:24px">Documentação da API: <a href="/docs">/docs</a></p>
+</main>
+<footer> SYSTEM HUB · Fundação técnica v0.1.0</footer>
+<script>
+async function check(path, label, dotId, statusId) {
+  try {
+    const response = await fetch(path, {headers:{Accept:"application/json"}});
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const data = await response.json();
+    document.getElementById(dotId).classList.add("ok");
+    document.getElementById(statusId).textContent = label + ": " + (data.status || "OK");
+    return data;
+  } catch (error) {
+    document.getElementById(statusId).textContent = "Indisponível (" + error.message + ")";
+    throw error;
+  }
+}
+(async()=>{
+  try { await check("/health/live","API","api-dot","api-status"); } catch {}
+  try { await check("/health/ready","Storage","storage-dot","storage-status"); } catch {}
+  try {
+    const r=await fetch("/api/v1/system");
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    const d=await r.json();
+    document.getElementById("system-info").textContent=d.name+" · v"+d.version+" · "+d.stage;
+  } catch { document.getElementById("system-info").textContent="Indisponível"; }
+})();
+</script>
+</body>
+</html>
