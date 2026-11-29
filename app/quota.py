@@ -1,7 +1,7 @@
 import json
 from sqlalchemy.orm import Session
 from app.config import settings
-from app.models import Backup, FileVersion, Project, ProjectFile
+from app.models import Backup, FileVersion, Project, ProjectFile, User
 
 def account_storage_usage(db: Session, user_id: int) -> dict:
     versions_query = (
@@ -41,6 +41,8 @@ def account_storage_usage(db: Session, user_id: int) -> dict:
     }
 
 def ensure_quota(db: Session, user_id: int, additional_bytes: int) -> dict:
+    # Serialize quota-changing requests per account on PostgreSQL to prevent concurrent over-allocation.
+    db.query(User).filter(User.id == user_id).with_for_update().first()
     usage = account_storage_usage(db, user_id)
     if additional_bytes < 0 or usage["used_bytes"] + additional_bytes > usage["quota_bytes"]:
         from fastapi import HTTPException
