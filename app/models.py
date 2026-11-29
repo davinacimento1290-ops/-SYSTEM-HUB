@@ -46,6 +46,7 @@ class FileVersion(Base):
     object_key: Mapped[str] = mapped_column(String(700))
     size: Mapped[int] = mapped_column(Integer)
     sha256: Mapped[str] = mapped_column(String(64))
+    content_type: Mapped[str] = mapped_column(String(255), default="application/octet-stream")
     created_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     __table_args__ = (UniqueConstraint("file_id", "version", name="uq_file_version"),)
