@@ -28,7 +28,7 @@ def create_backup(project_id: int, db: Session = Depends(get_db), user: User = D
             file_record = {"name": item.name, "content_type": item.content_type, "current_version": item.current_version, "versions": []}
             for version in versions:
                 key = f"backups/{project_id}/{backup_key}/{item.id}/v{version.version}"
-                storage.put(key, storage.get(version.object_key), item.content_type)
+                storage.put(key, storage.get(version.object_key), version.content_type)
                 copied.append(key)
                 file_record["versions"].append({"version": version.version, "key": key, "size": version.size, "sha256": version.sha256, "content_type": version.content_type})
             manifest["files"].append(file_record)
@@ -44,7 +44,7 @@ def create_backup(project_id: int, db: Session = Depends(get_db), user: User = D
             except Exception: pass
         raise HTTPException(500, "Não foi possível concluir o backup")
 
-@router.post("/{backup_id}/restore", status_code=202)
+@router.post("/{backup_id}/restore", status_code=200)
 def restore_backup(project_id: int, backup_id: int, db: Session = Depends(get_db), user: User = Depends(current_user)):
     project_access(project_id, user, db)
     backup = db.query(Backup).filter(Backup.id == backup_id, Backup.project_id == project_id).first()
