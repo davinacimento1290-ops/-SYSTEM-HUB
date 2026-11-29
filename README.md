@@ -1,2 +1,3 @@
-# -SYSTEM-HUB
-Professional system management and execution platform
+# SYSTEM HUB
+
+Plataforma de gerenciamento de sistemas e projetos.
