@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_minutes: int = 30
     max_upload_bytes: int = 25 * 1024 * 1024
-    account_storage_quota_bytes: int = 2 * 1024 * 1024 * 1024
+    account_storage_quota_bytes: int = 2_000_000_000
     storage_backend: str = "local"
     storage_dir: str = "./data/objects"
     s3_endpoint_url: str | None = None
