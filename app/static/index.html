@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>SYSTEM HUB</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, system-ui, sans-serif; background:#0b1220; color:#e7edf7; }
+    * { box-sizing: border-box; }
+    body { margin:0; min-height:100vh; background:radial-gradient(circle at 85% 0%,#18365a 0,transparent 35%),#0b1220; }
+    header { padding:22px clamp(18px,5vw,56px); border-bottom:1px solid #26364d; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+    .brand { font-weight:800; letter-spacing:.12em; } .brand span { color:#54b8ff; }
+    main { width:min(1100px,92vw); margin:48px auto; }
+    h1 { font-size:clamp(2rem,6vw,3.5rem); margin:0 0 10px; }
+    p { color:#a9b8cc; line-height:1.6; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin-top:30px; }
+    .card { background:#121e30; border:1px solid #2a3c55; border-radius:16px; padding:20px; }
+    .status { display:inline-flex; align-items:center; gap:8px; color:#9ee6bd; font-size:.9rem; }
+    .dot { width:9px; height:9px; border-radius:50%; background:#42d392; }
+    code { color:#8ed0ff; overflow-wrap:anywhere; }
+    footer { margin-top:34px; color:#71839b; font-size:.85rem; }
+  </style>
+</head>
+<body>
+  <header><div class="brand">SYSTEM <span>HUB</span></div><div class="status"><i class="dot"></i> Painel conectado</div></header>
+  <main>
+    <h1>Central de sistemas.</h1>
+    <p>Gerencie projetos, arquivos e aplicações em um único ambiente. A infraestrutura está sendo preparada por etapas, com armazenamento persistente e execução controlada.</p>
+    <section class="grid" aria-label="Estado da plataforma">
+      <article class="card"><h2>API</h2><div class="status"><i class="dot"></i><span id="api-status">Verificando...</span></div></article>
+      <article class="card"><h2>Armazenamento</h2><p id="storage-status">Verificando disponibilidade...</p></article>
+      <article class="card"><h2>Versão</h2><p><code id="version">Carregando...</code></p></article>
+    </section>
+    <footer> SYSTEM HUB · Primeira etapa de infraestrutura · <span id="environment">ambiente</span></footer>
+  </main>
+  <script>
+    async function refreshStatus() {
+      try {
+        const [live, ready, info] = await Promise.all([
+          fetch('/health/live').then(r => r.json()),
+          fetch('/health/ready').then(async r => ({ok:r.ok, data:await r.json()})),
+          fetch('/api/v1/system').then(r => r.json())
+        ]);
+        document.querySelector('#api-status').textContent = live.status === 'alive' ? 'API ativa' : 'Indisponível';
+        document.querySelector('#storage-status').textContent = ready.ok ? 'Volume gravável' : 'Volume indisponível';
+        document.querySelector('#version').textContent = info.version;
+        document.querySelector('#environment').textContent = info.environment;
+      } catch (_) {
+        document.querySelector('#api-status').textContent = 'Não foi possível conectar';
+        document.querySelector('#storage-status').textContent = 'Estado desconhecido';
+      }
+    }
+    refreshStatus();
+  </script>
+</body>
+</html>
