@@ -5,16 +5,17 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1
 
 WORKDIR /app
-
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
-
-RUN useradd --create-home --uid 10001 appuser \
+COPY migrations ./migrations
+COPY alembic.ini .
+COPY start.sh .
+RUN chmod 0555 /app/start.sh \
+    && useradd --create-home --uid 10001 appuser \
     && mkdir -p /data \
     && chown -R appuser:appuser /app /data
 
 USER appuser
-
-CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8080}"]
+CMD ["/app/start.sh"]
